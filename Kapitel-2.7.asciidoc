@@ -1,4 +1,5 @@
 :figure-caption!:
+:note-caption: Hinweis
 == 2.7 Eigentliche Beziehungen
 === 2.7.1 Beschreibung von Beziehungen
 Eigentliche Beziehungen (im Gegensatz zu Referenzattributen; vgl. Kapitel 2.6 Attribute) werden als eigenständige Konstrukte beschrieben. Sie haben aber weitgehend gleiche Eigenschaften wie Klassen.
@@ -22,6 +23,9 @@ END B;
 ----
 Beziehungen können primär wie Klassen erweitert werden. Damit die Bedeutung der Beziehung klar und unveränderlich ist, dürfen in Erweiterungen keine zusätzlichen Rollen beigefügt werden. Die zugeordneten Klassen oder Beziehungen und
  die Kardinalität können aber eingeschränkt werden. Unveränderte Rollen müssen nicht aufgeführt werden.
+ 
+NOTE: Dies ist ein Einschub, z. B. eine nachträgliche Erläuterung zum RefHB.
+
 Beispiel, wie die Beziehung A zu A1 spezialisiert wird, wo nur noch Bezüge zu K1 (einer Subklasse von K) einerseits und zu K, L1, L2 (Subklassen von L) andererseits zulässig sind:
 ++++
 <a href="#2_7_1_C2">&#x203B</a>
