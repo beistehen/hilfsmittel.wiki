@@ -1,0 +1,120 @@
+:figure-caption!:
+= 2. Beschreibungssprache
+
+== 2.1 Verwendete Syntax
+Zur Festlegung des konzeptionellen Datenmodells (Datenschemas) und der Transferparameter eines Datentransfers wird in den folgenden Kapiteln eine formale Sprache definiert.
+Diese Sprache ist selbst formal definiert. Syntaxregeln beschreiben dabei die zulässige Reihenfolge von Symbolen.
+
+Die Beschreibung folgt damit der Art und Weise, die bei der Beschreibung moderner Programmiersprachen üblich ist. Hier wird deshalb nur eine knappe, für das Verständnis nötige Darstellung angegeben.
+Für Einzelheiten wird auf die Literatur verwiesen. Eine kurze Einführung befindet sich z.B. in «Programmieren in Modula-2» von Niklaus Wirth.
+
+Eine Formel wird im Sinne der erweiterten Backus-Naur-Notation (EBNF) wie folgt aufgebaut:
+
+Beispiel einer Beziehung, zwischen der Klasse K einerseits und den Klassen K oder L andererseits:
+++++
+<a href="#2_1_C1">&#x203B</a>
+++++
+[#2_1_C1]
+----
+Formel-Name = Formel-Ausdruck.
+----
+
+Der Formel-Ausdruck ist eine Kombination von:
+
+* fixen Wörtern (inkl. Spezialzeichen) der Sprache. Sie werden in Apostrophe eingeschlossen, z.B. *'BEGIN'*.
+* Referenzen von anderen Formeln durch Angabe des Formelnamens.
+
+Als Kombination kommen in Frage:
+
+Aneinanderreihung:
+++++
+<a href="#2_1_C2">&#x203B</a>
+++++
+[#2_1_C2]
+----
+a b c         zuerst a, dann b, dann c.
+----
+
+Gruppierung:
+++++
+<a href="#2_1_C3">&#x203B</a>
+++++
+[#2_1_C3]
+----
+( a )         runde Klammern gruppieren Formel-Ausdrücke.
+----
+
+Auswahl:
+++++
+<a href="#2_1_C4">&#x203B</a>
+++++
+[#2_1_C4]
+----
+a | b | c     a, b oder c.
+----
+
+Option:
+++++
+<a href="#2_1_C5">&#x203B</a>
+++++
+[#2_1_C5]
+----
+[ a ]         a oder nichts (leer).
+----
+
+Fakultative Wiederholung:
+++++
+<a href="#2_1_C6">&#x203B</a>
+++++
+[#2_1_C6]
+----
+{ a }         beliebige Folgen von a oder nichts (leer).
+----
+
+Obligatorische Wiederholung (als Zusatz zur EBNF):
+++++
+<a href="#2_1_C7">&#x203B</a>
+++++
+[#2_1_C7]
+----
+(* a *)       beliebige Folge von a, aber mindestens eins.
+----
+
+Beispiele von Formel-Ausdrücken:
+++++
+<a href="#2_1_C8">&#x203B</a>
+++++
+[#2_1_C8]
+----
+(a|b)(c|d)    ac, ad, bc oder bd
+a[b]c         abc oder ac
+a{ba}         a, aba, ababa, abababa, ...
+{a|b}c        c, ac, bc, aac, abc, bbc, bac, ...
+a(*b*)        ab, abb, abbb, abbbb, ...
+(*ab|[c]d*)   ab, d, cd, abd, dab, cdab, ababddd, cdababcddcd, ...
+----
+
+Häufig möchte man eine syntaktisch gleiche Formel in verschiedenen Zusammenhängen, für verschiedene Zwecke verwenden.
+Um diesen Zusammenhang auch ausdrücken zu können, müsste man eine zusätzliche Formel schreiben:
+
+++++
+<a href="#2_1_C9">&#x203B</a>
+++++
+[#2_1_C9]
+----
+Example = 'CLASS' Classname '=' Classdef.
+Classname = Name
+----
+
+Damit dieser Umweg vermieden werden kann, wird folgende abgekürzte Schreibweise angewendet:
+
+++++
+<a href="#2_1_C10">&#x203B</a>
+++++
+[#2_1_C10]
+----
+Example = 'CLASS' Class-Name '=' Classdef.
+----
+
+Die Formel Class-Name wird nicht definiert. Syntaktisch kommt direkt die Regel "Name" zur Anwendung (vgl. Kapitel 2.2.2 Namen).
+Von der Bedeutung her ist der Name jedoch ein Klassenname. "Class" wird damit quasi zu einem Kommentar.

@@ -1,0 +1,459 @@
+:figure-caption!:
+== 3.4	Herleitung des XML-Schema aus dem Datenmodell
+=== 3.4.1	Einleitung
+Jede XML-Schema Datei (XSD) muss den Regeln gemäss {2} genügen. Ausserdem hat jede aus einem INTERLIS 2.4 Datenmodell abgeleitete XSD-Datei folgende Grundstruktur:
+
+++++
+<a href="#3_4_1_C1">&#x203B</a>
+++++
+[#3_4_1_C1]
+----
+XSDDef =
+  <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns="http://www.interlis.ch/xtf/2.4/%ModelName%"
+    targetNamespace="http://www.interlis.ch/xtf/2.4/%ModelName%"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified"
+    xmlns:ili="http://www.interlis.ch/xtf/2.4/INTERLIS"
+    xmlns:geom="http://www.interlis.ch/geometry/1.0"
+    >
+
+    { TypeDef | ClassTypeDef | ObjectDef }
+    { BasketDef }
+
+  </xsd:schema>
+----
+
+Die XSD-Datei besteht aus einem Header mit Angaben zum Modell (ModelName). Danach folgen die Deklarationen für Typen (TypeDef) und Klassen (ClassTypeDef) und schliesslich die Basketdefinitionen
+(BasketDef). Jedes XML-Schema für ein Interlis Modell importiert die externen XML-Schemas http://www.interlis.ch/xtf/2.4/INTERLIS (INTERLIS 2.4 Basisdefinitionen, s.a. Anhang B)
+und http://www.interlis.ch/geometry/1.0 (INTERLIS Geometrieschema, s.a. Anhang C).
+
+Das generierte XML-Schema kann beliebig viele Kommentare (<!-- … -->) oder zusätzliche xsd:annotation-Elemente enthalten. Das generierte XML-Schema darf das INTERLIS-Modell exakter,
+d.h. mit zusätzlichen «facets», umsetzen.
+
+
+=== 3.4.2	Typdeklarationen
+Alle Typen eines Modells (global oder auf Stufe Thema) werden wie folgt definiert:
+
+++++
+<a href="#3_4_2_C1">&#x203B</a>
+++++
+[#3_4_2_C1]
+----
+TypeDef = SimpleTypeDef | ComplexTypeDef
+
+SimpleTypeDef =
+  <xsd:simpleType name=" [ %TopicName%. ] %TypeName%Type">
+    SimpleTypeRestriction
+  </xsd:simpleType>
+
+ComplexTypeDef =
+  <xsd:complexType name=" [ %TopicName%. ] %TypeName%Type">
+    ComplexTypeContent
+  </xsd:complexType>
+----
+
+Für alle Typen muss am Ende des Namen "Type" angehängt werden (z.B. LKoordType für den INTERLIS Typ LKoord). Für Typdeklarationen auf Stufe Thema muss den Typnamen zusätzlich
+%TopicName% vorangestellt werden (z.B. Bodenbedeckung.BBArtType), falls der Typname bereits auf Stufe Modell verwendet wurde.
+
+
+=== 3.4.3	Einfache Typen (SimpleTypeRestriction)
+==== 3.4.3.1	Numerische Typen
+Numerische Typen ohne Skalierung (Längen, Flächen, Volumen, Winkel, Bereiche) werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_1_C1">&#x203B</a>
+++++
+[#3_4_3_1_C1]
+----
+<xsd:restriction base="xsd:decimal">
+  [ <xsd:minInclusive value="%min-Dez%">
+  <xsd:maxInclusive value="%max-Dez%"> ]
+</xsd:restriction>
+----
+
+Die Einschränkung des Bereichs, erfolgt nur, wenn der Typ im Modell als FINAL gekennzeichnet ist.
+
+Numerische Typen mit Dezimalpunkt und Skalierung (Längen, Flächen, Volumen, Winkel, Bereiche) werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_1_C2">&#x203B</a>
+++++
+[#3_4_3_1_C2]
+----
+<xsd:restriction base="xsd:double">
+  [ <xsd:minInclusive value="%min-Dez%">
+  <xsd:maxInclusive value="%max-Dez%"> ]
+</xsd:restriction>
+----
+
+Die Einschränkung des Bereichs, erfolgt nur, wenn der Typ im Modell als FINAL gekennzeichnet ist.
+
+Numerische Typen ohne Dezimalpunkt (Längen, Flächen, Volumen, Winkel, Bereiche), die im Modell als FINAL genkennzeichnet sind, werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_1_C3">&#x203B</a>
+++++
+[#3_4_3_1_C3]
+----
+<xsd:restriction base="xsd:integer">
+  <xsd:minInclusive value="%min-Dez%">
+  <xsd:maxInclusive value="%max-Dez%">
+</xsd:restriction>
+----
+
+
+==== 3.4.3.2	Text
+Der Typ TEXT*n wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_2_C1">&#x203B</a>
+++++
+[#3_4_3_2_C1]
+----
+<xsd:restriction base="xsd:normalizedString">
+  <xsd:maxLength value="%N%">
+</xsd:restriction>
+----
+
+
+==== 3.4.3.3	MText
+Der Typ MTEXT*n wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_3_C1">&#x203B</a>
+++++
+[#3_4_3_3_C1]
+----
+<xsd:restriction base="xsd:string">
+  <xsd:maxLength value="%N%">
+</xsd:restriction>
+----
+
+
+==== 3.4.3.4	OIDType, formatierte Wertebereiche, Klassentypen, Attributpfade
+OIDType, formatierte Wertebereiche, Klassentypen und Attributpfade werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_4_C1">&#x203B</a>
+++++
+[#3_4_3_4_C1]
+----
+<xsd:restriction base="xsd:NCName"/>
+----
+
+
+==== 3.4.3.5	XML-Gefässe
+Der Typ BLACKBOX XML wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_5_C1">&#x203B</a>
+++++
+[#3_4_3_5_C1]
+----
+<xsd:restriction base="xsd:anyType"/>
+----
+
+
+==== 3.4.3.6	Binäre Gefässe
+Der Typ BLACKBOX BINARY wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_6_C1">&#x203B</a>
+++++
+[#3_4_3_6_C1]
+----
+<xsd:restriction base="xsd:base64Binary"/>
+----
+
+
+==== 3.4.3.7	Datum
+Der Typ DATE wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_7_C1">&#x203B</a>
+++++
+[#3_4_3_7_C1]
+----
+<xsd:restriction base="xsd:date"/>
+----
+
+
+==== 3.4.3.8	Zeit
+Der Typ TIMEOFDAY wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_8_C1">&#x203B</a>
+++++
+[#3_4_3_8_C1]
+----
+<xsd:restriction base="xsd:time"/>
+----
+
+
+==== 3.4.3.9	Datum mit Zeit
+Der Typ DATETIME wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_9_C1">&#x203B</a>
+++++
+[#3_4_3_9_C1]
+----
+<xsd:restriction base="xsd:dateTime"/>
+----
+
+
+==== 3.4.3.10	Aufzählungen
+Aufzählungen inkl. Textausrichtungen werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_3_10_C1">&#x203B</a>
+++++
+[#3_4_3_10_C1]
+----
+<xsd:restriction base="xsd:normalizedString">
+  { EnumerationValue }
+</xsd:restriction>
+
+EnumerationValue =
+  <xsd:enumeration value="%EnumerationValue%"/>
+----
+
+Die Auflistung der %EnumerationValue% erfolgt nur, wenn der Typ im Modell als FINAL gekennzeichnet ist. Für %EnumerationValue% müssen dann alle gültigen Werte des Aufzähltyps angegeben werden.
+Ist der Typ im Modell nicht FINAL, erfolgt keine Auflistung.
+
+
+=== 3.4.4	Komplexe Typen (ComplexTypeContent)
+==== 3.4.4.1	Koordinaten
+COORD2 bzw. COORD3 werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_1_C1">&#x203B</a>
+++++
+[#3_4_4_1_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:coord" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.2	Multi-Koordinaten
+MULTICOORD2 bzw. MULTICOORD3 werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_2_C1">&#x203B</a>
+++++
+[#3_4_4_2_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:multicoord" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.3	Polylinien
+Der Typ POLYLINE wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_3_C1">&#x203B</a>
+++++
+[#3_4_4_3_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:polyline" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.4	Multi-Polylinien
+Der Typ MULTIPOLYLINE wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_4_C1">&#x203B</a>
+++++
+[#3_4_4_4_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:multipolyline" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.5	Flächen
+Der Typ SURFACE wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_5_C1">&#x203B</a>
+++++
+[#3_4_4_5_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:surface" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.6	Multi-Flächen
+Der Typ MULTISURFACE wird wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_6_C1">&#x203B</a>
+++++
+[#3_4_4_6_C1]
+----
+<xsd:sequcence>
+<xsd:element ref="geom:multisurface" minOccurs="1" maxOccurs="1">
+</xsd:sequcence>
+----
+
+
+==== 3.4.4.7	Rollen
+Rollen werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_7_C1">&#x203B</a>
+++++
+[#3_4_4_7_C1]
+----
+<xsd:attribute ref="ili:ref" use="required"/>
+<xsd:attribute ref="ili:order_pos"/>
+----
+
+
+==== 3.4.4.8	Referenzattribute
+Referenzattribute werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_4_8_C1">&#x203B</a>
+++++
+[#3_4_4_8_C1]
+----
+<xsd:attribute ref="ili:ref" use="required"/>
+----
+
+
+=== 3.4.5	Klassen, Strukturen und Beziehungen
+Klassen, Strukturen und eigenständige Beziehungen werden wie folgt übersetzt:
+
+++++
+<a href="#3_4_5_C1">&#x203B</a>
+++++
+[#3_4_5_C1]
+----
+ClassTypeDef = RootClassTypeDef | ExtendedClassTypeDef
+
+RootClassTypeDef =
+  <xsd:complexType name=" [ %TopicName%. ] %ClassName%Type">
+    <xsd:sequence>
+      <xsd:element ref="ili:extensions" minOccurs="0"/>
+      (* AttributeDef | EmbeddedLinkDef | RoleDef *)
+    </xsd:sequence>
+    <xsd:anyAttribute processContents="lax"/>
+    [ <xsd:attribute ref="ili:tid"/> ]
+    [ <xsd:attribute ref="ili:operation"/> ]
+  </xsd:complexType>
+
+ExtendedClassTypeDef =
+  <xsd:complexType name=" [ %TopicName%. ] %ClassName%Type">
+    <xsd:complexContent>
+      <xsd:extension base=" [ %TopicName%. ] %ClassName%Type">
+        <xsd:sequence>
+          (* AttributeDef | EmbeddedLinkDef | RoleDef *)
+        </xsd:sequence>
+      </xsd:extension>
+    </xsd:complexContent>
+  </xsd:complexType>
+
+ObjectDef =
+  <xsd:element name= [ %TopicName%. ] "%ClassName%" type="%ClassName%Type"
+   [ substitutionGroup=" [ %TopicName%. ] "%ClassName%" ] />
+----
+
+Für Klassen ist die Angabe des XML-Attributs TID obligatorisch. In Strukturen dürfen die Attribute TID und OPERATION nicht vorkommen.
+
+++++
+<a href="#3_4_5_C2">&#x203B</a>
+++++
+[#3_4_5_C2]
+----
+AttributeDef =
+  AttributeWithNamedTypeDef | AttributeWithLocalTypeDef
+
+AttributeWithNamedTypeDef =
+  <xsd:element name="%Attribut-Name%"
+      minOccurs="%MinCard%" maxOccurs="%MaxCard%"
+      type="%NamedTypeRef%"/>
+
+AttributeWithLocalTypeDef =
+  <xsd:element name="%Attribut-Name%"
+      minOccurs="%MinCard%" maxOccurs="%MaxCard%">
+    TypeDef
+  </xsd:element>
+
+EmbeddedLinkDef =
+  <xsd:element name="%Role-Name%">
+    <xsd:complexType>
+      [ <xsd:sequence>
+          <xsd:element ref=" [ %TopicName%. ] %ClassName%" minOccurs="0"/>
+        </xsd:sequence> ]
+      <xsd:attribute ref="ili:ref" use="required"/>
+      [ <xsd:attribute ref="ili:order_pos" /> ]
+      <xsd:anyAttribute processContents="lax"/>
+    </xsd:complexType>
+  </xsd:element>
+
+RoleDef =
+  <xsd:element name="%Role-Name%">
+    <xsd:complexType>
+      <xsd:attribute ref="ili:ref" use="required"/>
+      [ <xsd:attribute ref="ili:order_pos" /> ]
+      <xsd:anyAttribute processContents="lax"/>
+    </xsd:complexType>
+  </xsd:element>
+----
+
+Für die Reihenfolge der Attribute, Rollen und EmbeddedLink, innerhalb der Klasse gilt: Die Attribute/Referenzattribute und Rollen werden gemäss ihrer Definitionsreihenfolge
+in der Modelldatei codiert. Die EmbeddedLink werden innerhalb der gleichen Erweiterungsstufe alphabetisch aufsteigend sortiert. Die Rollen, Attribute und EmbeddedLink,
+die von einer Basisklasse geerbt werden, werden nicht wiederholt.
+
+Für Listen- und Bag-Attribute muss für %MinCard% die minimale bzw. für %MaxCard% die maximale Kardinalität eingegetragen werden.
+
+Für alle übrigen Attribute ist %MaxCard% gleich 1. Für MANDATORY Attribute beträgt %Min-Card% ebenfalls 1, sonst 0.
+
+Eingebettete Beziehungen werden gemäss der Regel EmbeddedLinkDef definiert.
+
+TypeDef für Attribute mit lokaler Typdeklaration werden ohne XSD-Attribut name ausgegeben.
+
+
+=== 3.4.6	BasketDef
+Pro Thema wird folgende Definition ausgegeben:
+
+++++
+<a href="#3_4_6_C1">&#x203B</a>
+++++
+[#3_4_6_C1]
+----
+BasketDef =
+  <xsd:element name="%Thema-Name%">
+    <xsd:complexType>
+      <xsd:choice minOccurs="0" maxOccurs="unbounded">
+        <xsd:element ref="ili:extensions"/>
+        { <xsd:element ref=" [ %TopicName%. ] %ClassName%"
+            minoccurs="0" maxOccurs="unbounded"/> }
+      </xsd:choice>
+      <xsd:attribute ref="ili:bid" use="required"/>
+      <xsd:attribute ref="ili:consistency"/>
+      [ <xsd:attribute ref="ili:domains"/> ]
+      [ <xsd:attribute ref="ili:kind"/>
+        <xsd:attribute ref="ili:startstate"/>
+        <xsd:attribute ref="ili:endstate"/> ]
+      <xsd:anyAttribute processContents="lax"/>
+    </xsd:complexType>
+  </xsd:element>
+----
+
+Für Elementdefinitionen der Klassen innerhalb der BasketDef gilt: Zuerst werden alle Klassen der Basistopics, dann alle Klassen des Erweiterungstopics codiert, etc. (Zwiebelprinzip).
+Wobei Klassen des Erweiterungstopics nur codiert werden, wenn die Basisklasse nicht als Teil des Basistopics bereits codiert wurde.
+
+Themen müssen in der XSD-Datei in der gleichen Reihenfolge wie im Datenmodell definiert werden.
