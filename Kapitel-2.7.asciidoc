@@ -15,10 +15,10 @@ Beispiel einer Beziehung, zwischen der Klasse K einerseits und den Klassen K ode
 ++++
 [#2_7_1_C1]
 ----
-ASSOCIATION A =
+ASSOCIATION B =
   K –- K;
   KL –- K OR L;
-END A;
+END B;
 ----
 Beziehungen können primär wie Klassen erweitert werden. Damit die Bedeutung der Beziehung klar und unveränderlich ist, dürfen in Erweiterungen keine zusätzlichen Rollen beigefügt werden. Die zugeordneten Klassen oder Beziehungen und
  die Kardinalität können aber eingeschränkt werden. Unveränderte Rollen müssen nicht aufgeführt werden.
