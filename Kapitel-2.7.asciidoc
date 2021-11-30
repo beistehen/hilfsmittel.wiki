@@ -8,7 +8,6 @@ und den Detaileigenschaften wie Stärke der Beziehung und Kardinalität. Die Rol
 Die zu definierende Beziehung darf aber nicht Erweiterung einer so zugeordneten Beziehung sein. Einer Rolle können auch alternativ verschiedene Klassen oder Beziehungen zugeordnet sein. Eine solche alternative Klasse oder Beziehung
  darf keine Erweiterung einer anderen alternativen Klasse oder Beziehung derselben Rolle sein.
 
-<?todo
 Beispiel einer Beziehung, zwischen der Klasse K einerseits und den Klassen K oder L andererseits:
 
 ++++
@@ -21,7 +20,6 @@ ASSOCIATION B =
   KL –- K OR L;
 END B;
 ----
-?>
 Beziehungen können primär wie Klassen erweitert werden. Damit die Bedeutung der Beziehung klar und unveränderlich ist, dürfen in Erweiterungen keine zusätzlichen Rollen beigefügt werden. Die zugeordneten Klassen oder Beziehungen und
  die Kardinalität können aber eingeschränkt werden. Unveränderte Rollen müssen nicht aufgeführt werden.
 Beispiel, wie die Beziehung A zu A1 spezialisiert wird, wo nur noch Bezüge zu K1 (einer Subklasse von K) einerseits und zu K, L1, L2 (Subklassen von L) andererseits zulässig sind:
